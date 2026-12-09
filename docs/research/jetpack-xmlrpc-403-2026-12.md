@@ -193,7 +193,7 @@ The endpoint needs WordPress.com's anonymous POST to `https://kbradl.sbs/?for=je
 **Recommendation: A.** Steps for the owner, all in their own browser:
 1. https://my.wordpress.com/me/preferences/mcp: turn on "Enable MCP access", make sure **Write → Content Authoring** (posts) is on, and make sure kbradl.sbs isn't listed under site exceptions.
 2. In the site's settings (WordPress.com → kbradl.sbs → Settings → AI tools, or WP Admin → Jetpack → Jetpack AI → MCP and Connectors), check that post create/update aren't disabled for the site.
-3. https://claude.ai/customize/connectors → WordPress → tool permissions: allow the post tools (and `docs`). "Ask before use" is fine for writes. If the connector was approved as "Read only", disconnect it and reconnect with Read and Write.
+3. https://claude.ai/customize/connectors → WordPress: sign in again if asked (an expired connector sign-in can also hide tools). Then under tool permissions, allow the post tools (and `docs`). "Ask before use" is fine for writes. If an organization admin has capped the connector, the option to allow them won't be shown. If the connector was approved as "Read only", disconnect it and reconnect with Read and Write.
 4. Start a **new** cloud session, since tool lists are cached per session.
 
 **Check it worked:** the new session lists `wpcom-mcp-posts-create` (and `docs`). Then ask it to create a one-line test post with `status: draft`, confirm in WP Admin → Posts → Drafts that it's there and **not published**, and delete it.
