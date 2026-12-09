@@ -5,6 +5,7 @@ Research only. Nothing on the live site, Cloudflare, DNS, WordPress or the VM wa
 - Site: https://kbradl.sbs (self-hosted WordPress 7.1.3, Jetpack 16.4, Wordfence 9.2.0), WordPress.com blog ID 258895792
 - Infra: this repo, `src/infra/codebase` (Cloudflare tunnel + Access in front of a Docker WordPress on a GCE e2-micro)
 - Date of checks: 9 Dec 2026, UTC
+- Hosting note: the owner says the site is hosted locally, on their own machine, not on the GCE VM in this repo. The findings don't depend on where it runs. Every public response came through Cloudflare (`server: cloudflare`, the Access redirect on `wp-login.php`, the tunnel-served REST answers), so the Cloudflare rules in `edge.tf` and `access.tf` apply wherever the origin is. Only the Apache layer and option 2B's VM steps assume this repo's compose stack. On a local host, apply the `apache.conf` change wherever that file is mounted, then restart the WordPress container.
 
 ## Summary
 
@@ -143,6 +144,9 @@ The endpoint needs WordPress.com's anonymous POST to `https://kbradl.sbs/?for=je
 - A Cloudflare Access application covering `kbradl.sbs/` or `kbradl.sbs/*`. Today Access covers only `wp-admin*` and `wp-login.php*`.
 - Changing the tunnel ingress so the apex catch-all no longer goes to `http://wordpress:80`.
 - Moving the site to another hostname without reconnecting Jetpack.
+
+**Local host uptime**
+- WordPress.com can only reach the endpoint while the machine is awake, online and running the `cloudflared` and `wordpress` containers. If the host sleeps, reboots without the containers restarting, or loses its connection, Cloudflare returns 502/530 (error 1033, tunnel offline). WordPress.com then reports the site as unreachable, which can look like a broken endpoint. Keep the containers on `restart: unless-stopped` and turn off sleep on the host. A brief outage recovers by itself, so there's no need to switch endpoints again unless the status check still shows errors once the site is back.
 
 **Origin (apache.conf, compose)**
 - Apache rules on `index.php` or on that query string. The existing `<Files xmlrpc.php>` rule doesn't affect it.
